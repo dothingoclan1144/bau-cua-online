@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bầu Cua Online</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#0f172a;
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+    }
+
+    .game{
+      width:900px;
+      background:#111827;
+      border-radius:20px;
+      padding:25px;
+      box-shadow:0 0 30px rgba(0,0,0,0.5);
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+      color:#f59e0b;
+    }
+
+    .timer{
+      text-align:center;
+      font-size:24px;
+      margin-bottom:20px;
+      color:#22c55e;
+    }
+
+    .board{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:15px;
+      margin-bottom:25px;
+    }
+
+    .item{
+      background:#1e293b;
+      border:2px solid transparent;
+      border-radius:15px;
+      padding:20px;
+      text-align:center;
+      cursor:pointer;
+      transition:0.3s;
+      font-size:22px;
+    }
+
+    .item:hover{
+      transform:scale(1.05);
+      border-color:#f59e0b;
+    }
+
+    .selected{
+      border-color:#22c55e;
+      background:#14532d;
+    }
+
+    .controls{
+      text-align:center;
+    }
+
+    button{
+      padding:12px 20px;
+      border:none;
+      border-radius:10px;
+      background:#2563eb;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      margin:10px;
+    }
+
+    button:hover{
+      opacity:0.9;
+    }
+
+    .result{
+      margin-top:25px;
+      background:#1e293b;
+      padding:20px;
+      border-radius:15px;
+      min-height:80px;
+      text-align:center;
+      font-size:20px;
+    }
+
+    .win{
+      color:#22c55e;
+      font-weight:bold;
+    }
+
+    .lose{
+      color:#ef4444;
+      font-weight:bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <h1>🎲 BẦU CUA ONLINE</h1>
+
+  <div class="timer">
+    ⏳ Thời gian cược: <span id="time">30</span>s
+  </div>
+
+  <div class="board">
+
+    <div class="item" data-name="Bầu">🍐 Bầu</div>
+    <div class="item" data-name="Cua">🦀 Cua</div>
+    <div class="item" data-name="Tôm">🦐 Tôm</div>
+
+    <div class="item" data-name="Cá">🐟 Cá</div>
+    <div class="item" data-name="Gà">🐔 Gà</div>
+    <div class="item" data-name="Nai">🦌 Nai</div>
+
+  </div>
+
+  <div class="controls">
+    <button onclick="startGame()">Mở Bàn</button>
+  </div>
+
+  <div class="result" id="result">
+    Chọn con vật để đặt cược...
+  </div>
+
+</div>
+
+<script>
+
+const items = document.querySelectorAll(".item");
+const result = document.getElementById("result");
+const timeText = document.getElementById("time");
+
+let selected = null;
+let timer = 30;
+let interval;
+let playing = false;
+
+items.forEach(item => {
+
+  item.addEventListener("click", () => {
+
+    if(!playing) return;
+
+    items.forEach(i => i.classList.remove("selected"));
+
+    item.classList.add("selected");
+
+    selected = item.dataset.name;
+
+  });
+
+});
+
+function startGame(){
+
+  if(playing) return;
+
+  playing = true;
+  timer = 30;
+  timeText.innerText = timer;
+
+  result.innerHTML = "🟡 Đang mở cược...";
+
+  interval = setInterval(() => {
+
+    timer--;
+
+    timeText.innerText = timer;
+
+    if(timer <= 0){
+
+      clearInterval(interval);
+
+      endGame();
+
+    }
+
+  },1000);
+
+}
+
+function endGame(){
+
+  playing = false;
+
+  if(!selected){
+
+    result.innerHTML = "❌ Bạn chưa đặt cược!";
+    return;
+
+  }
+
+  // RANDOM 1/100 TRÚNG
+  let random = Math.floor(Math.random() * 100) + 1;
+
+  // random kết quả xúc xắc
+  const animals = ["Bầu","Cua","Tôm","Cá","Gà","Nai"];
+
+  let dice1 = animals[Math.floor(Math.random()*animals.length)];
+  let dice2 = animals[Math.floor(Math.random()*animals.length)];
+  let dice3 = animals[Math.floor(Math.random()*animals.length)];
+
+  // tỷ lệ trúng 1%
+  let isWin = (random === 1);
+
+  result.innerHTML = `
+    🎲 Kết quả:
+    <br><br>
+    ${dice1} - ${dice2} - ${dice3}
+    <br><br>
+  `;
+
+  if(isWin){
+
+    result.innerHTML += `
+      <div class="win">
+        🎉 CHÚC MỪNG! BẠN ĐÃ THẮNG!
+      </div>
+    `;
+
+  }else{
+
+    result.innerHTML += `
+      <div class="lose">
+        😢 BẠN ĐÃ THUA!
+      </div>
+    `;
+
+  }
+
+  selected = null;
+
+  items.forEach(i => i.classList.remove("selected"));
+
+}
+
+</script>
+
+</body>
+</html>
